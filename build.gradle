@@ -7,7 +7,7 @@
 */
 
 group          = "com.etendoerp"
-version        = "4.1.1-SNAPSHOT"
+version        = "4.3.1"
 description    = "Integration with Etendo RX"
 ext.artifact   = "etendorx"
 ext.repository = "https://repo.futit.cloud/repository/maven-snapshots"
