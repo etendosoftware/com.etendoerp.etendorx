@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -68,9 +69,9 @@ public class ETRXSelectorFieldPropertyDataSourceTest extends OBBaseTest {
   public void setUp() {
     MockitoAnnotations.openMocks(this);
 
-    when(mockTable.getName()).thenReturn(TestUtils.TEST_TABLE);
+    lenient().when(mockTable.getName()).thenReturn(TestUtils.TEST_TABLE);
 
-    when(mockEntity.getProperties()).thenReturn(new ArrayList<>());
+    lenient().when(mockEntity.getProperties()).thenReturn(new ArrayList<>());
   }
 
   /**
