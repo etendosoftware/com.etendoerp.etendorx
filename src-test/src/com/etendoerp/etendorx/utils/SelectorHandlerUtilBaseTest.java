@@ -28,7 +28,7 @@ import jakarta.servlet.http.HttpSession;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.weld.test.WeldBaseTest;
@@ -78,7 +78,7 @@ public abstract class SelectorHandlerUtilBaseTest extends WeldBaseTest {
     @Mock
     SelectorField mockSelectorField;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
         MockitoAnnotations.openMocks(this);

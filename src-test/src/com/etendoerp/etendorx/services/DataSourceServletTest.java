@@ -1,6 +1,7 @@
 package com.etendoerp.etendorx.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
@@ -16,10 +17,8 @@ import jakarta.servlet.http.HttpSession;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.weld.test.WeldBaseTest;
@@ -56,11 +55,6 @@ public class DataSourceServletTest extends WeldBaseTest {
   @Mock
   private Tab mockTab;
 
-  /**
-   * Rule for handling expected exceptions in JUnit tests.
-   */
-  @Rule
-  public ExpectedException expectedException = ExpectedException.none();
 
   @Mock
   private Table mockTable;
@@ -77,7 +71,7 @@ public class DataSourceServletTest extends WeldBaseTest {
    * @throws Exception
    *     if an error occurs during setup
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     super.setUp();
     MockitoAnnotations.openMocks(this);
@@ -91,9 +85,11 @@ public class DataSourceServletTest extends WeldBaseTest {
    * @throws IllegalArgumentException
    *     if the URI is invalid
    */
-  @Test(expected = IllegalArgumentException.class)
+  @Test
   public void testExtractDataSourceAndID_ValidURIWithID() {
-    DataSourceUtils.extractDataSourceAndID("/datasource/users/123");
+    assertThrows(IllegalArgumentException.class, () -> {
+      DataSourceUtils.extractDataSourceAndID("/datasource/users/123");
+    });
   }
 
   /**
@@ -113,9 +109,11 @@ public class DataSourceServletTest extends WeldBaseTest {
    * @throws IllegalArgumentException
    *     if the URI is invalid
    */
-  @Test(expected = IllegalArgumentException.class)
+  @Test
   public void testExtractDataSourceAndID_InvalidURI() {
-    DataSourceUtils.extractDataSourceAndID("/datasource/users/123/extra");
+    assertThrows(IllegalArgumentException.class, () -> {
+      DataSourceUtils.extractDataSourceAndID("/datasource/users/123/extra");
+    });
   }
 
   /**
@@ -128,16 +126,17 @@ public class DataSourceServletTest extends WeldBaseTest {
     assertEquals("businessPartner", result);
   }
 
-
   /**
    * Tests the doDelete method, which is not supported.
    *
    * @throws UnsupportedOperationException
    *     if the method is called
    */
-  @Test(expected = UnsupportedOperationException.class)
+  @Test
   public void testDoDelete_NotSupported() throws Exception {
-    dataSourceServlet.doDelete(DATASOURCE_USERS, mockRequest, mockResponse);
+    assertThrows(UnsupportedOperationException.class, () -> {
+      dataSourceServlet.doDelete(DATASOURCE_USERS, mockRequest, mockResponse);
+    });
   }
 
   /**
@@ -146,12 +145,13 @@ public class DataSourceServletTest extends WeldBaseTest {
    * @throws Exception
    *     if an error occurs during the test
    */
-  @Test(expected = Exception.class)
+  @Test
   public void testConvertURI_InvalidParts() throws OpenAPINotFoundThrowable {
-    String[] parts = { };
-    dataSourceServlet.convertURI(parts);
+    assertThrows(Exception.class, () -> {
+      String[] parts = { };
+      dataSourceServlet.convertURI(parts);
+    });
   }
-
 
   @Test
   public void createPayLoadSuccess() throws IOException, JSONException {
@@ -185,7 +185,6 @@ public class DataSourceServletTest extends WeldBaseTest {
     when(mockRequest.getParameter("dataSource")).thenReturn("isc_OBViewDataSource_0");
     when(mockRequest.getParameter("operationType")).thenReturn("add");
     when(mockRequest.getParameter("csrfToken")).thenReturn("123");
-
 
     // When
     JSONObject result = new DataSourceServlet().createPayLoad(mockRequest);

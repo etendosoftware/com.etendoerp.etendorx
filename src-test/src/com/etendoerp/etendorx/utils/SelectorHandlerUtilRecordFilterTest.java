@@ -20,7 +20,7 @@ import static org.junit.Assert.assertEquals;
 
 import java.lang.reflect.Method;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@code SelectorHandlerUtil.appendRecordIdFilter}, the ETP-4398 fix that restricts a

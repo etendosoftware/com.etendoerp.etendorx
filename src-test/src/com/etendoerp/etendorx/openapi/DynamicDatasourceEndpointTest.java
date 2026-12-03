@@ -15,14 +15,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.commons.lang3.StringUtils;
 import org.codehaus.jettison.json.JSONObject;
 import org.jetbrains.annotations.NotNull;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.dal.service.OBCriteria;
@@ -43,7 +43,7 @@ import io.swagger.v3.oas.models.media.Schema;
 /**
  * Unit tests for the DynamicDatasourceEndpoint class.
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class DynamicDatasourceEndpointTest extends WeldBaseTest {
 
   public static final String EXISTING_TAG = "existingTag";
@@ -58,7 +58,7 @@ public class DynamicDatasourceEndpointTest extends WeldBaseTest {
   /**
    * Sets up the test environment before each test.
    */
-  @Before
+  @BeforeEach
   public void setUp() {
     MockitoAnnotations.openMocks(this);
     dynamicDatasourceEndpoint = new DynamicDatasourceEndpoint();
@@ -81,7 +81,7 @@ public class DynamicDatasourceEndpointTest extends WeldBaseTest {
   /**
    * Cleans up the test environment after each test.
    */
-  @After
+  @AfterEach
   public void tearDown() {
     if (mockedOBDal != null) {
       mockedOBDal.close();

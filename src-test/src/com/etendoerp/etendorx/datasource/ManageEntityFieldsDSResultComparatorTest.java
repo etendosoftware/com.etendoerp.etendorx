@@ -7,10 +7,10 @@ import java.lang.reflect.Constructor;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.openbravo.model.ad.module.Module;
 import org.openbravo.test.base.OBBaseTest;
 
@@ -23,7 +23,7 @@ import com.etendoerp.etendorx.data.ETRXProjectionEntity;
  * Unit test class for {@link ManageEntityFieldsDS}.
  * Focuses on verifying the custom comparator logic for sorting field results.
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class ManageEntityFieldsDSResultComparatorTest extends OBBaseTest {
   private Constructor<?> comparatorConstructor;
   private Comparator<Map<String, Object>> comparator;
@@ -35,7 +35,7 @@ public class ManageEntityFieldsDSResultComparatorTest extends OBBaseTest {
    *
    * @throws Exception if the ResultComparator class or constructor cannot be accessed
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     super.setUp();
     Class<?> comparatorClass = Class.forName("com.etendoerp.etendorx.datasource.ManageEntityFieldsDS$ResultComparator");

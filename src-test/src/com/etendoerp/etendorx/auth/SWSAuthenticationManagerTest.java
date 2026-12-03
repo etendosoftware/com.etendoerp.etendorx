@@ -2,6 +2,7 @@ package com.etendoerp.etendorx.auth;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -20,10 +21,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -67,7 +67,6 @@ public class SWSAuthenticationManagerTest extends WeldBaseTest {
   @Mock
   private OBPropertiesProvider mockPropertiesProvider;
 
-
   @Mock
   OBContext obContextMock;
 
@@ -77,12 +76,8 @@ public class SWSAuthenticationManagerTest extends WeldBaseTest {
   @InjectMocks
   private SWSAuthenticationManager authManager;
 
+  private OBPropertiesProvider originalPropertiesProvider;
 
-  /**
-   * Rule for handling expected exceptions in JUnit tests.
-   */
-  @Rule
-  public ExpectedException expectedException = ExpectedException.none();
 
   /**
    * Sets up the test environment before each test.
@@ -90,8 +85,9 @@ public class SWSAuthenticationManagerTest extends WeldBaseTest {
    * @throws Exception
    *     if an error occurs during setup
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
+    originalPropertiesProvider = OBPropertiesProvider.getInstance();
     MockitoAnnotations.openMocks(this);
     OBContext.setOBContext(TestConstants.Users.SYSTEM, TestConstants.Roles.SYS_ADMIN,
         TestConstants.Clients.SYSTEM, TestConstants.Orgs.MAIN);
@@ -100,6 +96,14 @@ public class SWSAuthenticationManagerTest extends WeldBaseTest {
         OBContext.getOBContext().getCurrentOrganization().getId());
     RequestContext.get().setVariableSecureApp(vars);
     super.setUp();
+  }
+
+  /**
+   * Restores the original properties provider so the mock does not leak into other tests.
+   */
+  @AfterEach
+  public void restorePropertiesProvider() {
+    OBPropertiesProvider.setInstance(originalPropertiesProvider);
   }
 
   /**
@@ -158,19 +162,21 @@ public class SWSAuthenticationManagerTest extends WeldBaseTest {
    * @throws OBException
    *     if the token is invalid
    */
-  @Test(expected = OBException.class)
+  @Test
   public void testDoWebServiceAuthenticate_InvalidToken() throws Exception {
-    // Prepare an invalid token with missing claims
-    Algorithm algorithm = Algorithm.HMAC256(TEST_SECRET);
-    String token = JWT.create()
-        .withClaim("user", "")
-        .sign(algorithm);
+    assertThrows(OBException.class, () -> {
+      // Prepare an invalid token with missing claims
+      Algorithm algorithm = Algorithm.HMAC256(TEST_SECRET);
+      String token = JWT.create()
+          .withClaim("user", "")
+          .sign(algorithm);
 
-    // Setup mocks
-    when(mockRequest.getHeader(AUTHORIZATION)).thenReturn(BEARER_PREFIX + token);
+      // Setup mocks
+      when(mockRequest.getHeader(AUTHORIZATION)).thenReturn(BEARER_PREFIX + token);
 
-    // Invoke method
-    authManager.doWebServiceAuthenticate(mockRequest);
+      // Invoke method
+      authManager.doWebServiceAuthenticate(mockRequest);
+    });
   }
 
   /**
@@ -179,18 +185,20 @@ public class SWSAuthenticationManagerTest extends WeldBaseTest {
    * @throws OBException
    *     if the token is invalid
    */
-  @Test(expected = OBException.class)
+  @Test
   public void testDoAuthenticate_InvalidToken() throws Exception {
-    // Prepare test data
-    String token = "invalidToken";
-    String receivedUser = "testuser";
+    assertThrows(OBException.class, () -> {
+      // Prepare test data
+      String token = "invalidToken";
+      String receivedUser = "testuser";
 
-    // Setup mocks
-    when(mockRequest.getParameter("access_token")).thenReturn(token);
-    when(mockRequest.getParameter("user")).thenReturn(receivedUser);
+      // Setup mocks
+      when(mockRequest.getParameter("access_token")).thenReturn(token);
+      when(mockRequest.getParameter("user")).thenReturn(receivedUser);
 
-    // Invoke method will throw OBException
-    authManager.doAuthenticate(mockRequest, mockResponse);
+      // Invoke method will throw OBException
+      authManager.doAuthenticate(mockRequest, mockResponse);
+    });
   }
 
   /**

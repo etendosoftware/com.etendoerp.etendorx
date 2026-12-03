@@ -12,12 +12,13 @@ import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.openbravo.base.session.OBPropertiesProvider;
 
 import java.util.List;
@@ -34,7 +35,7 @@ import static org.mockito.Mockito.when;
 /**
  * Print document endpoint test class.
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class PrintDocumentEndpointTest {
 
     @InjectMocks
@@ -51,20 +52,31 @@ public class PrintDocumentEndpointTest {
 
     private OpenAPI openAPI;
 
+    private OBPropertiesProvider originalPropertiesProvider;
+
     private static final String PRINT_REPORT = "Print Report";
     private static final String PRINT_OPTIONS_ENDPOINT = "/orders/PrintOptions.html?stateless=true";
 
     /**
      * Sets up.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         openAPI = new OpenAPI();
 
         Properties props = mock(Properties.class);
+        originalPropertiesProvider = OBPropertiesProvider.getInstance();
         OBPropertiesProvider.setInstance(mockPropertiesProvider);
         when(mockPropertiesProvider.getOpenbravoProperties()).thenReturn(props);
         when(props.getProperty("ETENDO_HOST")).thenReturn("http://localhost:8080/etendo");
+    }
+
+    /**
+     * Restores the original properties provider so the mock does not leak into other tests.
+     */
+    @AfterEach
+    public void tearDown() {
+        OBPropertiesProvider.setInstance(originalPropertiesProvider);
     }
 
     /**

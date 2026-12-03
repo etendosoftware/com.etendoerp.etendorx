@@ -54,6 +54,8 @@ public class DataSourceServletCalloutTest extends WeldBaseTest {
 
   private List<BaseOBObject> elementsToClean;
 
+  private OBPropertiesProvider originalPropertiesProvider;
+
   /**
    * Sets up the test environment before each test.
    *
@@ -82,6 +84,7 @@ public class DataSourceServletCalloutTest extends WeldBaseTest {
     // Convertir XML String a Document
     SAXReader reader = new SAXReader();
     formatXMLDocument = reader.read(new StringReader(TestUtils.FORMATS_XML));
+    originalPropertiesProvider = OBPropertiesProvider.getInstance();
     OBPropertiesProvider.setInstance(new OBPropertiesProvider());
 
     selectorHandlerMock = Mockito.mockStatic(SelectorHandlerUtil.class);
@@ -228,5 +231,6 @@ public class DataSourceServletCalloutTest extends WeldBaseTest {
     }
     OBDal.getInstance().flush();
     OBDal.getInstance().commitAndClose();
+    OBPropertiesProvider.setInstance(originalPropertiesProvider);
   }
 }

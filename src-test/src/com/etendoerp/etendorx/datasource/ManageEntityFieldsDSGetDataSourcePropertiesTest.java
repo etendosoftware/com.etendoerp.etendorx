@@ -8,8 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.service.datasource.DataSourceProperty;
@@ -37,7 +37,7 @@ public class ManageEntityFieldsDSGetDataSourcePropertiesTest extends WeldBaseTes
    *
    * @throws Exception if an error occurs during setup
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     super.setUp();
 
