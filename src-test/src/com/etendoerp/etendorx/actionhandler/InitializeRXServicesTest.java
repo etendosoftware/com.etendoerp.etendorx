@@ -2,11 +2,9 @@ package com.etendoerp.etendorx.actionhandler;
 
 import com.etendoerp.etendorx.data.ETRXConfig;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -37,36 +35,14 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-@RunWith(Parameterized.class)
 public class InitializeRXServicesTest extends WeldBaseTest {
 
   public static final String USER_DIR = "user.dir";
-  private final boolean rxEnable;
-  private final boolean tomcatEnable;
-  private final boolean asyncEnable;
-  private final boolean connectorEnable;
   @InjectMocks
   private InitializeRXServices initializeRXServices;
   @Mock
   private OBPropertiesProvider obPropertiesProvider;
 
-  /**
-   * Creates a new test instance for initializing RX services with the given configuration flags.
-   *
-   * @param rxEnable        whether the RX services should be enabled
-   * @param tomcatEnable    whether Tomcat is running in a dockerized environment
-   * @param asyncEnable     whether the async process service should be enabled
-   * @param connectorEnable whether the connector service should be enabled
-   */
-  public InitializeRXServicesTest(boolean rxEnable, boolean tomcatEnable, boolean asyncEnable,
-                                  boolean connectorEnable) {
-    this.rxEnable = rxEnable;
-    this.tomcatEnable = tomcatEnable;
-    this.asyncEnable = asyncEnable;
-    this.connectorEnable = connectorEnable;
-  }
-
-  @Parameters
   public static Collection<Object[]> propertyCombinations() {
     return Arrays.asList(new Object[][]{
         {true, true, true, true},
@@ -80,7 +56,7 @@ public class InitializeRXServicesTest extends WeldBaseTest {
     });
   }
 
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     MockitoAnnotations.initMocks(this);
 
@@ -101,8 +77,18 @@ public class InitializeRXServicesTest extends WeldBaseTest {
     setupTestYamlFiles();
   }
 
-  @Test
-  public void testExecute_success_withProperties() throws Exception {
+  /**
+   * Tests initializing RX services with the given configuration flags.
+   *
+   * @param rxEnable        whether the RX services should be enabled
+   * @param tomcatEnable    whether Tomcat is running in a dockerized environment
+   * @param asyncEnable     whether the async process service should be enabled
+   * @param connectorEnable whether the connector service should be enabled
+   */
+  @ParameterizedTest
+  @MethodSource("propertyCombinations")
+  public void testExecute_success_withProperties(boolean rxEnable, boolean tomcatEnable,
+                                                 boolean asyncEnable, boolean connectorEnable) throws Exception {
     Properties mockProperties = new Properties();
     mockProperties.setProperty("docker_com.etendoerp.etendorx", String.valueOf(rxEnable));
     mockProperties.setProperty("docker_com.etendoerp.tomcat", String.valueOf(tomcatEnable));

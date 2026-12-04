@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -11,14 +12,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
 import org.openbravo.base.model.Property;
@@ -35,7 +36,7 @@ import com.etendoerp.etendorx.TestUtils;
  * This test suite verifies the behavior of methods that handle selector field properties
  * and their related data sources.
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class ETRXSelectorFieldPropertyDataSourceTest extends OBBaseTest {
 
   @InjectMocks
@@ -64,13 +65,13 @@ public class ETRXSelectorFieldPropertyDataSourceTest extends OBBaseTest {
   /**
    * Sets up the test environment by initializing mocks and setting up basic behaviors.
    */
-  @Before
+  @BeforeEach
   public void setUp() {
     MockitoAnnotations.openMocks(this);
 
-    when(mockTable.getName()).thenReturn(TestUtils.TEST_TABLE);
+    lenient().when(mockTable.getName()).thenReturn(TestUtils.TEST_TABLE);
 
-    when(mockEntity.getProperties()).thenReturn(new ArrayList<>());
+    lenient().when(mockEntity.getProperties()).thenReturn(new ArrayList<>());
   }
 
   /**

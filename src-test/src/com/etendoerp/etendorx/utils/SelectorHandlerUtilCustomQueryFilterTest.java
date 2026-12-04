@@ -27,7 +27,7 @@ import java.util.HashMap;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.openbravo.userinterface.selector.Selector;
 
 /**
