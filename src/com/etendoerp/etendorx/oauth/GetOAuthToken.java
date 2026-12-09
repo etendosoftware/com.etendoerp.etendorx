@@ -32,6 +32,12 @@ import javax.servlet.http.HttpServletResponse;
 public class GetOAuthToken extends HttpBaseServlet {
 
   private static final Logger log = LoggerFactory.getLogger(GetOAuthToken.class);
+  /** Key of the access token in the answer. */
+  static final String ACCESS_TOKEN = "accessToken";
+  /** Key of the error in the answer. */
+  static final String ERROR = "error";
+  /** Error answered when the token cannot be read. */
+  static final String TOKEN_ERROR = "Failed to retrieve token";
 
   /**
    * Obtains the account identifier for the current system.
@@ -63,6 +69,24 @@ public class GetOAuthToken extends HttpBaseServlet {
   }
 
   /**
+   * Reads the Google Drive access token of the current user, refreshing it when it is no longer valid. Shared by
+   * this servlet (Classic) and {@link GetOAuthTokenActionHandler} (New UI).
+   *
+   * @return the access token
+   * @throws OBException if the user has no Google Drive token or it cannot be refreshed
+   */
+  static String currentUserAccessToken() {
+    ETRXTokenInfo token = (ETRXTokenInfo) OBDal.getInstance().createCriteria(ETRXTokenInfo.class)
+        .add(Restrictions.like(ETRXTokenInfo.PROPERTY_MIDDLEWAREPROVIDER, "google%drive.%"))
+        .add(Restrictions.eq(ETRXTokenInfo.PROPERTY_USER, OBContext.getOBContext().getUser()))
+        .setMaxResults(1).uniqueResult();
+    if (token == null) {
+      throw new OBException("Token not found.");
+    }
+    return getValidToken(token).getToken();
+  }
+
+  /**
    * Handles the HTTP GET request by returning the OAuth access token JSON for the current user.
    *
    * <p>The response content type is {@code application/json} with UTF-8 encoding.
@@ -87,14 +111,7 @@ public class GetOAuthToken extends HttpBaseServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response) {
     JSONObject tokenInfo = new JSONObject();
     try {
-      ETRXTokenInfo token = (ETRXTokenInfo) OBDal.getInstance().createCriteria(ETRXTokenInfo.class)
-          .add(Restrictions.like(ETRXTokenInfo.PROPERTY_MIDDLEWAREPROVIDER, "google%drive.%"))
-          .add(Restrictions.eq(ETRXTokenInfo.PROPERTY_USER, OBContext.getOBContext().getUser()))
-          .setMaxResults(1).uniqueResult();
-      if (token == null) {
-        throw new OBException("Token not found.");
-      }
-      tokenInfo.put("accessToken", getValidToken(token).getToken());
+      tokenInfo.put(ACCESS_TOKEN, currentUserAccessToken());
 
       response.setContentType("application/json");
       response.setCharacterEncoding("UTF-8");
@@ -105,7 +122,7 @@ public class GetOAuthToken extends HttpBaseServlet {
       response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
       try {
         JSONObject error = new JSONObject();
-        error.put("error", "Failed to retrieve token");
+        error.put(ERROR, TOKEN_ERROR);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(error.toString());
