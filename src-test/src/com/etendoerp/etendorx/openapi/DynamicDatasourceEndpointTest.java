@@ -22,7 +22,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
@@ -43,7 +42,7 @@ import io.swagger.v3.oas.models.media.Schema;
  * Unit tests for the DynamicDatasourceEndpoint class.
  */
 @ExtendWith(MockitoExtension.class)
-public class DynamicDatasourceEndpointTest extends WeldBaseTest {
+public class DynamicDatasourceEndpointTest {
 
   public static final String EXISTING_TAG = "existingTag";
   private DynamicDatasourceEndpoint dynamicDatasourceEndpoint;
