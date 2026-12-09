@@ -66,7 +66,9 @@ public class ETRXSelectorFieldPropertyDataSourceTest extends OBBaseTest {
    * Sets up the test environment by initializing mocks and setting up basic behaviors.
    */
   @BeforeEach
-  public void setUp() {
+  @Override
+  public void setUp() throws Exception {
+    super.setUp();
     MockitoAnnotations.openMocks(this);
 
     lenient().when(mockTable.getName()).thenReturn(TestUtils.TEST_TABLE);

@@ -57,7 +57,9 @@ public class InitializeRXServicesTest extends WeldBaseTest {
   }
 
   @BeforeEach
+  @Override
   public void setUp() throws Exception {
+    super.setUp();
     MockitoAnnotations.initMocks(this);
 
     OBContext.setOBContext(TestConstants.Users.SYSTEM, TestConstants.Roles.SYS_ADMIN,
