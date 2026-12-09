@@ -29,6 +29,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -67,8 +68,9 @@ public class PrintDocumentEndpointTest {
         Properties props = mock(Properties.class);
         originalPropertiesProvider = OBPropertiesProvider.getInstance();
         OBPropertiesProvider.setInstance(mockPropertiesProvider);
-        when(mockPropertiesProvider.getOpenbravoProperties()).thenReturn(props);
-        when(props.getProperty("ETENDO_HOST")).thenReturn("http://localhost:8080/etendo");
+        // Lenient: the add() tests read ETENDO_HOST, the isValid() tests do not.
+        lenient().when(mockPropertiesProvider.getOpenbravoProperties()).thenReturn(props);
+        lenient().when(props.getProperty("ETENDO_HOST")).thenReturn("http://localhost:8080/etendo");
     }
 
     /**

@@ -7,7 +7,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -23,7 +22,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
@@ -44,7 +42,7 @@ import io.swagger.v3.oas.models.media.Schema;
  * Unit tests for the DynamicDatasourceEndpoint class.
  */
 @ExtendWith(MockitoExtension.class)
-public class DynamicDatasourceEndpointTest extends WeldBaseTest {
+public class DynamicDatasourceEndpointTest {
 
   public static final String EXISTING_TAG = "existingTag";
   private DynamicDatasourceEndpoint dynamicDatasourceEndpoint;
@@ -54,6 +52,7 @@ public class DynamicDatasourceEndpointTest extends WeldBaseTest {
 
   private MockedStatic<OBDal> mockedOBDal;
   private MockedStatic<OBContext> mockedOBContext;
+  private OBDal mockOBDal;
 
   /**
    * Sets up the test environment before each test.
@@ -67,15 +66,20 @@ public class DynamicDatasourceEndpointTest extends WeldBaseTest {
     mockedOBDal = mockStatic(OBDal.class);
     mockedOBContext = mockStatic(OBContext.class);
 
-    // Set up OpenAPI mock
-    when(mockOpenAPI.getInfo()).thenReturn(new Info().description("Initial Description"));
-
     // Mock OBDal behavior
-    OBDal mockOBDal = mock(OBDal.class);
+    mockOBDal = mock(OBDal.class);
     mockedOBDal.when(OBDal::getInstance).thenReturn(mockOBDal);
+  }
+
+  /**
+   * Makes the OpenApiFlow criteria return the given flows. Only the tests that read the flows
+   * call it: MockitoExtension fails a test that leaves a stubbing unused.
+   */
+  @SuppressWarnings("unchecked")
+  private void stubOpenApiFlows(List<OpenApiFlow> flows) {
     OBCriteria<OpenApiFlow> mockCriteria = mock(OBCriteria.class);
     when(mockOBDal.createCriteria(OpenApiFlow.class)).thenReturn(mockCriteria);
-    when(mockCriteria.list()).thenReturn(Collections.emptyList());
+    when(mockCriteria.list()).thenReturn(flows);
   }
 
   /**
@@ -107,9 +111,7 @@ public class DynamicDatasourceEndpointTest extends WeldBaseTest {
     // Given
     OpenApiFlow flow = mock(OpenApiFlow.class);
     when(flow.getName()).thenReturn(EXISTING_TAG);
-    List<OpenApiFlow> flows = List.of(flow);
-    mockedOBDal.when(() -> OBDal.getInstance().createCriteria(OpenApiFlow.class).list())
-        .thenReturn(flows);
+    stubOpenApiFlows(List.of(flow));
 
     // When
     boolean result = dynamicDatasourceEndpoint.isValid(EXISTING_TAG);
@@ -126,9 +128,7 @@ public class DynamicDatasourceEndpointTest extends WeldBaseTest {
     // Given
     OpenApiFlow flow = mock(OpenApiFlow.class);
     when(flow.getName()).thenReturn(EXISTING_TAG);
-    List<OpenApiFlow> flows = List.of(flow);
-    mockedOBDal.when(() -> OBDal.getInstance().createCriteria(OpenApiFlow.class).list())
-        .thenReturn(flows);
+    stubOpenApiFlows(List.of(flow));
 
     // When
     boolean result = dynamicDatasourceEndpoint.isValid("nonExistingTag");
@@ -230,6 +230,7 @@ public class DynamicDatasourceEndpointTest extends WeldBaseTest {
     descriptions.put("endpoint1", "Description for endpoint1");
     descriptions.put("endpoint2", "Description for endpoint2");
     AtomicBoolean addedEndpoints = new AtomicBoolean(true);
+    when(mockOpenAPI.getInfo()).thenReturn(new Info().description("Initial Description"));
 
     // When
     dynamicDatasourceEndpoint.fullfillDescription(mockOpenAPI, addedEndpoints, descriptions);
