@@ -42,10 +42,10 @@ import org.openbravo.client.application.ApplicationConstants;
 import org.openbravo.client.kernel.KernelUtils;
 import org.openbravo.client.kernel.RequestContext;
 import org.openbravo.dal.core.OBContext;
+import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
 import org.openbravo.data.Sqlc;
 import org.openbravo.model.ad.datamodel.Column;
-import org.openbravo.model.ad.datamodel.Table;
 import org.openbravo.model.ad.domain.Reference;
 import org.openbravo.model.ad.ui.Field;
 import org.openbravo.model.ad.ui.Tab;
@@ -561,16 +561,23 @@ public class DataSourceUtils {
   /**
    * Retrieves the list of columns for the given tab.
    * <p>
-   * This method refreshes the table associated with the tab and returns the list of columns.
+   * The columns are queried in the current session. The tab's table must not be refreshed: it can
+   * be the instance cached by {@code ApplicationDictionaryCachedStructures}, and refreshing it
+   * cascades to its cached columns, re-attaching them to this request's session and resetting their
+   * associations to lazy proxies. Under concurrent requests that leaves shared columns bound to
+   * other open sessions and breaks the window until the cache is reset (CSP-1219).
    *
    * @param tab
    *     The Tab object containing the table information.
    * @return The list of columns for the given tab.
    */
   public static List<Column> getAdColumnList(Tab tab) {
-    Table table = tab.getTable();
-    OBDal.getInstance().refresh(table);
-    return table.getADColumnList();
+    OBCriteria<Column> criteria = OBDal.getInstance().createCriteria(Column.class);
+    criteria.add(Restrictions.eq(Column.PROPERTY_TABLE + ".id", tab.getTable().getId()));
+    criteria.setFilterOnActive(false);
+    criteria.setFilterOnReadableClients(false);
+    criteria.setFilterOnReadableOrganization(false);
+    return criteria.list();
   }
 
   /**
