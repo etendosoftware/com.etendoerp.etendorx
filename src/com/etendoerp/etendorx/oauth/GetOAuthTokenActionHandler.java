@@ -30,17 +30,27 @@ public class GetOAuthTokenActionHandler extends BaseActionHandler {
    */
   @Override
   protected JSONObject execute(Map<String, Object> parameters, String content) {
-    JSONObject result = new JSONObject();
     try {
-      try {
-        result.put(GetOAuthToken.ACCESS_TOKEN, GetOAuthToken.currentUserAccessToken());
-      } catch (RuntimeException e) {
-        // As the servlet: any failure to read or refresh the token answers the same error.
-        log.error("Error retrieving token data: ", e);
-        result.put(GetOAuthToken.ERROR, GetOAuthToken.TOKEN_ERROR);
-      }
+      return readToken();
     } catch (JSONException e) {
       throw new OBException(e);
+    }
+  }
+
+  /**
+   * Builds the answer with the access token of the current user.
+   *
+   * @return the access token, or the error when it cannot be read or refreshed
+   * @throws JSONException if the answer cannot be built
+   */
+  private static JSONObject readToken() throws JSONException {
+    JSONObject result = new JSONObject();
+    try {
+      result.put(GetOAuthToken.ACCESS_TOKEN, GetOAuthToken.currentUserAccessToken());
+    } catch (RuntimeException e) {
+      // As the servlet: any failure to read or refresh the token answers the same error.
+      log.error("Error retrieving token data: ", e);
+      result.put(GetOAuthToken.ERROR, GetOAuthToken.TOKEN_ERROR);
     }
     return result;
   }

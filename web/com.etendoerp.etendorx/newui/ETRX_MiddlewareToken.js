@@ -77,16 +77,16 @@ OB.ETRX.MiddlewareToken.ERROR_CODES = [
 
 /** The scope icon of a scope URL (kit icon names). */
 OB.ETRX.MiddlewareToken.scopeIcon = function (scope) {
-  var needle = String(scope || '').toLowerCase();
-  var icons = [
+  const needle = String(scope || '').toLowerCase();
+  const icons = [
     ['drive', 'hardDrive'],
     ['calendar', 'calendar'],
     ['gmail', 'mail'],
     ['mail', 'mail']
   ];
-  for (var i = 0; i < icons.length; i++) {
-    if (needle.includes(icons[i][0])) {
-      return icons[i][1];
+  for (const [word, icon] of icons) {
+    if (needle.includes(word)) {
+      return icon;
     }
   }
   return 'key';
@@ -94,12 +94,12 @@ OB.ETRX.MiddlewareToken.scopeIcon = function (scope) {
 
 /** One choice per scope of every provider, in the order the middleware answered. */
 OB.ETRX.MiddlewareToken.flattenScopeChoices = function (providers) {
-  var choices = [];
+  const choices = [];
   Object.keys(providers || {}).forEach(function (providerId) {
-    var provider = providers[providerId] || {};
-    var name = provider.name || providerId;
+    const provider = providers[providerId] || {};
+    const name = provider.name || providerId;
     (provider.scopes || []).forEach(function (scopeData) {
-      var scope = scopeData && typeof scopeData.scope === 'string' ? scopeData.scope : '';
+      const scope = scopeData && typeof scopeData.scope === 'string' ? scopeData.scope : '';
       if (!scope) {
         return;
       }
@@ -118,8 +118,8 @@ OB.ETRX.MiddlewareToken.flattenScopeChoices = function (providers) {
 
 /** The choices grouped by provider, in first-seen order. */
 OB.ETRX.MiddlewareToken.groupChoicesByProvider = function (choices) {
-  var groups = [];
-  var byId = {};
+  const groups = [];
+  const byId = {};
   choices.forEach(function (choice) {
     if (!byId[choice.providerId]) {
       byId[choice.providerId] = { label: choice.providerLabel, choices: [] };
@@ -132,11 +132,11 @@ OB.ETRX.MiddlewareToken.groupChoicesByProvider = function (choices) {
 
 /** The `state` of the authentication request: a random value and the user. */
 OB.ETRX.MiddlewareToken.buildAuthState = function (userId) {
-  var random;
+  let random;
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     random = crypto.randomUUID();
   } else {
-    var bytes = new Uint8Array(16);
+    const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
     random = Array.from(bytes, function (b) {
       return b.toString(16).padStart(2, '0');
@@ -147,9 +147,9 @@ OB.ETRX.MiddlewareToken.buildAuthState = function (userId) {
 
 /** The popup features: half the screen, centred. */
 OB.ETRX.MiddlewareToken.buildPopupFeatures = function (screenSize) {
-  var ratio = OB.ETRX.MiddlewareToken.POPUP_SCREEN_RATIO;
-  var width = Math.round(screenSize.width * ratio);
-  var height = Math.round(screenSize.height * ratio);
+  const ratio = OB.ETRX.MiddlewareToken.POPUP_SCREEN_RATIO;
+  const width = Math.round(screenSize.width * ratio);
+  const height = Math.round(screenSize.height * ratio);
   return (
     'width=' + width + ',height=' + height +
     ',left=' + Math.round((screenSize.width - width) / 2) +
@@ -159,7 +159,7 @@ OB.ETRX.MiddlewareToken.buildPopupFeatures = function (screenSize) {
 
 /** The authentication URL of a scope. */
 OB.ETRX.MiddlewareToken.buildAuthUrl = function (p) {
-  var query = new URLSearchParams({
+  const query = new URLSearchParams({
     provider: p.providerId.toLowerCase(),
     account_id: p.accountId,
     scope: p.scope,
@@ -175,23 +175,23 @@ OB.ETRX.MiddlewareToken.buildAuthUrl = function (p) {
  * @param {Object} props providers, accountId, redirectUri, startEndpoint, errorCode, onClose, kit
  */
 OB.ETRX.MiddlewareToken.Component = function (props) {
-  var kit = props.kit;
-  var html = kit.html;
-  var React = kit.React;
-  var icons = kit.ui.icons;
-  var M = OB.ETRX.MiddlewareToken;
-  var t = React.useMemo(function () {
+  const kit = props.kit;
+  const html = kit.html;
+  const React = kit.React;
+  const icons = kit.ui.icons;
+  const M = OB.ETRX.MiddlewareToken;
+  const t = React.useMemo(function () {
     return kit.labels(M.LABELS);
   }, [kit]);
-  var blockedState = React.useState(null);
-  var blockedUrl = blockedState[0];
-  var setBlockedUrl = blockedState[1];
-  var groups = React.useMemo(function () {
+  const blockedState = React.useState(null);
+  const blockedUrl = blockedState[0];
+  const setBlockedUrl = blockedState[1];
+  const groups = React.useMemo(function () {
     return M.groupChoicesByProvider(M.flattenScopeChoices(props.providers));
   }, [props.providers]);
 
-  var handleScopeClick = function (choice) {
-    var url = M.buildAuthUrl({
+  const handleScopeClick = function (choice) {
+    const url = M.buildAuthUrl({
       startEndpoint: props.startEndpoint,
       providerId: choice.providerId,
       accountId: props.accountId,
@@ -200,7 +200,7 @@ OB.ETRX.MiddlewareToken.Component = function (props) {
       state: M.buildAuthState(kit.user.id)
     });
     // Opened synchronously inside the click, so no popup blocker intercepts it.
-    var popup = window.open(url, M.POPUP_WINDOW_NAME, M.buildPopupFeatures(window.screen));
+    const popup = window.open(url, M.POPUP_WINDOW_NAME, M.buildPopupFeatures(window.screen));
     if (!popup) {
       console.warn('[ETRX_MiddlewareToken] the authentication popup was blocked');
       setBlockedUrl(url);
@@ -209,9 +209,9 @@ OB.ETRX.MiddlewareToken.Component = function (props) {
     props.onClose();
   };
 
-  var renderBody = function () {
+  const renderBody = function () {
     if (props.errorCode) {
-      var code = M.ERROR_CODES.includes(props.errorCode) ? props.errorCode : 'unreachable';
+      const code = M.ERROR_CODES.includes(props.errorCode) ? props.errorCode : 'unreachable';
       return html`<div className="p-3 rounded border-l-4 bg-gray-50 border-red-500">
         <h4 className="font-bold text-sm text-red-600">${t('errorTitle')}</h4>
         <p className="text-sm text-gray-700 whitespace-pre-line mt-1">${t('errors.' + code)}</p>
@@ -227,7 +227,7 @@ OB.ETRX.MiddlewareToken.Component = function (props) {
         <hr className="border-0 border-t border-(--color-baseline-20)" />
         <div className="mt-3 flex flex-wrap gap-4">
           ${group.choices.map(function (choice) {
-            var ScopeIcon = icons[M.scopeIcon(choice.scope)];
+            const ScopeIcon = icons[M.scopeIcon(choice.scope)];
             return html`<div key=${choice.scope} className="flex w-20 flex-col items-center">
               <button
                 type="button"
@@ -307,14 +307,14 @@ OB.NewUI.components.register('ETRX_MiddlewareToken', OB.ETRX.MiddlewareToken.Com
  */
 OB.ETRX.middlewareToken = OB.ETRX.middlewareToken || {};
 OB.ETRX.middlewareToken.getMiddlewareToken = async function (params) {
-  var record = params.button.contextView.viewGrid.getSelectedRecords()[0];
-  var props = { providers: {}, accountId: '', redirectUri: '', startEndpoint: '' };
+  const record = params.button.contextView.viewGrid.getSelectedRecords()[0];
+  const props = { providers: {}, accountId: '', redirectUri: '', startEndpoint: '' };
   if (!record) {
     props.errorCode = 'noRecordSelected';
   } else {
-    var body;
+    let body;
     try {
-      var response = await callAction(
+      const response = await callAction(
         'com.etendoerp.metadata.SSOProviderListActionHandler',
         { _buttonValue: 'DONE', _params: { etrxOauthProviderId: record.id } },
         { queryParams: { processId: OB.ETRX.MiddlewareToken.PROCESS_ID } }

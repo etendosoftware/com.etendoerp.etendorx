@@ -93,7 +93,7 @@ OB.ETRX.GooglePicker.getMiddlewareURL = function () {
           reject(new Error(data.message.text));
           return;
         }
-        var middlewareURL = data && (data.middlewareurl || data.middlewareUrl);
+        const middlewareURL = data && (data.middlewareurl || data.middlewareUrl);
         if (!middlewareURL) {
           reject(new Error(OB.I18N.getLabel('ETRX_ErrorRetrievingMiddlewareURL')));
           return;
@@ -113,21 +113,21 @@ OB.ETRX.GooglePicker.getMiddlewareURL = function () {
  * @returns {Promise} settles when the picker answers, fails, or its window is closed
  */
 OB.ETRX.openGooglePickerPopup = async function (processEndpointName, ssoBaseFromArg) {
-  var owner = this && this.processOwnerView;
-  var showMessage = function (type, title, text) {
+  const owner = this && this.processOwnerView;
+  const showMessage = function (type, title, text) {
     if (owner && owner.messageBar) {
       owner.messageBar.setMessage(type, title, text);
     }
   };
-  var screenWidth = window.screen.width;
-  var screenHeight = window.screen.height;
-  var popupWidth = screenWidth * 0.5;
-  var popupHeight = screenHeight * 0.5;
-  var left = (screenWidth - popupWidth) / 2;
-  var upperMargin = (screenHeight - popupHeight) / 2;
-  var sizeProperties = `width=${popupWidth},height=${popupHeight},left=${left},top=${upperMargin}`;
+  const screenWidth = window.screen.width;
+  const screenHeight = window.screen.height;
+  const popupWidth = screenWidth * 0.5;
+  const popupHeight = screenHeight * 0.5;
+  const left = (screenWidth - popupWidth) / 2;
+  const upperMargin = (screenHeight - popupHeight) / 2;
+  const sizeProperties = `width=${popupWidth},height=${popupHeight},left=${left},top=${upperMargin}`;
 
-  var popup = window.open('about:blank', 'GooglePicker', sizeProperties);
+  const popup = window.open('about:blank', 'GooglePicker', sizeProperties);
   if (!popup) {
     showMessage('error', OB.I18N.getLabel('ETRX_GooglePickerError'), OB.I18N.getLabel('ETRX_PopUpBlocked'));
     return;
@@ -136,48 +136,48 @@ OB.ETRX.openGooglePickerPopup = async function (processEndpointName, ssoBaseFrom
 
   try {
     // New UI: the token comes from the kernel action, with the answer of the GetOAuthToken servlet.
-    var tokenResponse = await callAction('com.etendoerp.etendorx.oauth.GetOAuthTokenActionHandler', {});
-    var tokenData = (tokenResponse && tokenResponse.data) || {};
-    var sessionToken = tokenData.accessToken;
+    const tokenResponse = await callAction('com.etendoerp.etendorx.oauth.GetOAuthTokenActionHandler', {});
+    const tokenData = (tokenResponse && tokenResponse.data) || {};
+    const sessionToken = tokenData.accessToken;
     if (tokenData.error) {
       // Classic: the servlet answered an error status.
-      var errText = tokenData.error + OB.I18N.getLabel('ETRX_RefreshTokenManually');
+      const errText = tokenData.error + OB.I18N.getLabel('ETRX_RefreshTokenManually');
       OB.ETRX.GooglePicker.renderError(popup, OB.I18N.getLabel('ETRX_TokenError'), errText);
       showMessage('error', OB.I18N.getLabel('ETRX_TokenError'), errText);
       return;
     }
     if (!sessionToken) {
-      var msg = OB.I18N.getLabel('ETRX_TokenError');
+      const msg = OB.I18N.getLabel('ETRX_TokenError');
       OB.ETRX.GooglePicker.renderError(popup, OB.I18N.getLabel('ETRX_TokenError'), msg);
       showMessage('error', OB.I18N.getLabel('ETRX_TokenError'), msg);
       return;
     }
 
-    var ssoBase = ssoBaseFromArg || (await OB.ETRX.GooglePicker.getMiddlewareURL());
-    var returnOrigin = window.location.origin;
-    var titleText = encodeURIComponent(OB.I18N.getLabel('ETRX_SelectGDriveFile'));
-    var buttonText = encodeURIComponent(OB.I18N.getLabel('ETRX_SelectGDriveFile'));
-    var successMessage = encodeURIComponent(OB.I18N.getLabel('ETRX_SuccessFileApprove'));
-    var url =
+    const ssoBase = ssoBaseFromArg || (await OB.ETRX.GooglePicker.getMiddlewareURL());
+    const returnOrigin = window.location.origin;
+    const titleText = encodeURIComponent(OB.I18N.getLabel('ETRX_SelectGDriveFile'));
+    const buttonText = encodeURIComponent(OB.I18N.getLabel('ETRX_SelectGDriveFile'));
+    const successMessage = encodeURIComponent(OB.I18N.getLabel('ETRX_SuccessFileApprove'));
+    let url =
       `${ssoBase}/picker?session=${encodeURIComponent(sessionToken)}&returnOrigin=${encodeURIComponent(returnOrigin)}` +
       `&titleText=${titleText}&buttonText=${buttonText}&successMessage=${successMessage}`;
     if (processEndpointName) {
       url += `&processEndpoint=${encodeURIComponent(processEndpointName)}`;
     }
-    var ssoOrigin = new URL(ssoBase, window.location.href).origin;
+    const ssoOrigin = new URL(ssoBase, window.location.href).origin;
 
     await new Promise(function (resolve) {
-      var closedCheck = null;
-      var listener = function (evt) {
+      let closedCheck = null;
+      const listener = function (evt) {
         if (evt.origin !== ssoOrigin) {
           return;
         }
-        var data = evt.data || {};
+        const data = evt.data || {};
         if (data.type !== 'PICKER_SUCCESS') {
           return;
         }
         finish();
-        var payload = data.payload || {};
+        const payload = data.payload || {};
         if (!payload.processEndpoint) {
           showMessage('success', OB.I18N.getLabel('ETRX_SuccessFileApprove'), '');
           resolve();
@@ -203,7 +203,7 @@ OB.ETRX.openGooglePickerPopup = async function (processEndpointName, ssoBaseFrom
           })
           .then(resolve);
       };
-      var finish = function () {
+      const finish = function () {
         window.removeEventListener('message', listener);
         clearInterval(closedCheck);
       };
