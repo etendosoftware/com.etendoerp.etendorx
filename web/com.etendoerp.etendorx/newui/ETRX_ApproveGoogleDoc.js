@@ -7,8 +7,9 @@
  * handler(params, standardWindow), with this = params.
  *
  * Differences with Classic:
- * - The access token comes from the kernel action GetOAuthTokenActionHandler (same answer as the GetOAuthToken
- *   servlet Classic fetches): the New UI reaches Classic through the kernel actions, not through plain servlets.
+ * - The access token comes from the kernel action GetOAuthTokenActionHandler of com.etendoerp.metadata (same
+ *   answer as the GetOAuthToken servlet Classic fetches): the New UI reaches Classic through the kernel actions,
+ *   not through plain servlets.
  * - Classic calls OB.ETRX.openGooglePickerPopup() as a method of OB.ETRX, so `this` is OB.ETRX instead of the
  *   process parameters: its window messages never show, and the success path throws a TypeError. Here the function
  *   runs with this = params, so the errors and the "file approved" message reach the window, as the code intends.
@@ -136,7 +137,7 @@ OB.ETRX.openGooglePickerPopup = async function (processEndpointName, ssoBaseFrom
 
   try {
     // New UI: the token comes from the kernel action, with the answer of the GetOAuthToken servlet.
-    const tokenResponse = await callAction('com.etendoerp.etendorx.oauth.GetOAuthTokenActionHandler', {});
+    const tokenResponse = await callAction('com.etendoerp.metadata.GetOAuthTokenActionHandler', {});
     const tokenData = (tokenResponse && tokenResponse.data) || {};
     const sessionToken = tokenData.accessToken;
     if (tokenData.error) {
