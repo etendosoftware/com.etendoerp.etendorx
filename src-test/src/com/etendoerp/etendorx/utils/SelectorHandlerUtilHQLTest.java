@@ -114,11 +114,57 @@ public class SelectorHandlerUtilHQLTest extends SelectorHandlerUtilBaseTest {
     @Test
     public void testGetHeadlessFilterClause_NoMatchingColumn() throws ReflectiveOperationException, JSONException {
         Column otherColumn = mock(Column.class);
+        // Distinct AD_COLUMN_IDs: the field belongs to a different column than the one that changed,
+        // so its filter clause must not be applied.
+        when(otherColumn.getId()).thenReturn("COLUMN_A");
+        when(mockColumn.getId()).thenReturn("COLUMN_B");
         List<Field> fieldList = new ArrayList<>();
         fieldList.add(mockField);
         when(mockTab.getADFieldList()).thenReturn(fieldList);
         when(mockField.getColumn()).thenReturn(otherColumn);
         when(mockField.getEtrxFilterClause()).thenReturn("some filter");
+
+        JSONObject data = new JSONObject();
+        data.put(TEST_INPUT, TEST_VALUE);
+
+        String result = callGetHeadlessFilterClause(mockTab, mockColumn, TEST_INPUT, data);
+        assertEquals("", result);
+    }
+
+    @Test
+    public void testGetHeadlessFilterClause_MatchesByColumnIdNotReference()
+            throws ReflectiveOperationException, JSONException {
+        // ESD-1855 regression: the field's column and the changed column can be distinct Hibernate
+        // instances (proxies / different load contexts) that share the same AD_COLUMN_ID. The lookup
+        // must match by dictionary id, not by Java reference, otherwise the headless filter is
+        // silently dropped and the selector runs an unrestricted massive scan.
+        Column fieldColumnProxy = mock(Column.class);
+        when(fieldColumnProxy.getId()).thenReturn("SAME_COLUMN_ID");
+        when(mockColumn.getId()).thenReturn("SAME_COLUMN_ID");
+        List<Field> fieldList = new ArrayList<>();
+        fieldList.add(mockField);
+        when(mockTab.getADFieldList()).thenReturn(fieldList);
+        when(mockField.getColumn()).thenReturn(fieldColumnProxy);
+        when(mockField.getEtrxFilterClause()).thenReturn("e.id = @id@");
+
+        JSONObject data = new JSONObject();
+        data.put(TEST_INPUT, TEST_VALUE);
+
+        // mockColumn and fieldColumnProxy are different instances; a reference (==) comparison would
+        // have returned "" here.
+        String result = callGetHeadlessFilterClause(mockTab, mockColumn, TEST_INPUT, data);
+        assertEquals(" AND e.id = 'testValue'", result);
+    }
+
+    @Test
+    public void testGetHeadlessFilterClause_NullFieldColumn() throws ReflectiveOperationException, JSONException {
+        // A field with no column must be skipped without throwing (null guard added with ESD-1855).
+        when(mockColumn.getId()).thenReturn("SOME_COLUMN_ID");
+        List<Field> fieldList = new ArrayList<>();
+        fieldList.add(mockField);
+        when(mockTab.getADFieldList()).thenReturn(fieldList);
+        when(mockField.getColumn()).thenReturn(null);
+        when(mockField.getEtrxFilterClause()).thenReturn("e.id = @id@");
 
         JSONObject data = new JSONObject();
         data.put(TEST_INPUT, TEST_VALUE);
@@ -145,6 +191,19 @@ public class SelectorHandlerUtilHQLTest extends SelectorHandlerUtilBaseTest {
         when(mockSelector.getFilterExpression()).thenReturn(null);
         String result = callAddFilterClause(mockSelector, new HashMap<>(), mockRequest);
         assertEquals("", result);
+    }
+
+    // ========== normalizeLeadingLogicalOperator tests ==========
+
+    @Test
+    public void testNormalizeLeadingLogicalOperator_StripsOnlyLeadingOperator()
+            throws ReflectiveOperationException {
+        assertEquals("ad_isorgincluded(bp.organization.id, '0') <> -1",
+                callNormalizeLeadingLogicalOperator(" AND ad_isorgincluded(bp.organization.id, '0') <> -1"));
+        assertEquals("someCondition = true",
+                callNormalizeLeadingLogicalOperator("  or   someCondition = true"));
+        assertEquals("name = 'A' AND active = true",
+                callNormalizeLeadingLogicalOperator("name = 'A' AND active = true"));
     }
 
     // ========== getValueColumn tests ==========
@@ -474,5 +533,28 @@ public class SelectorHandlerUtilHQLTest extends SelectorHandlerUtilBaseTest {
 
         assertTrue("Standalone placeholder must be replaced", result.contains(SALES_PRICE_LIST_FILTER));
         assertFalse("Placeholder must be removed", result.contains("@additional_filters@"));
+    }
+
+    @Test
+    public void testBuildHQLQuery_CustomStylePlaceholder_NormalizesLeadingAnd()
+            throws ReflectiveOperationException, JSONException {
+        when(mockSelector.getHQL()).thenReturn(
+                "SELECT bp.id as id FROM BusinessPartner bp WHERE @additional_filters@");
+        when(mockSelector.getFilterExpression()).thenReturn(null);
+        when(mockField.getColumn()).thenReturn(mockColumn);
+        when(mockField.getEtrxFilterClause()).thenReturn(
+                "ad_isorgincluded(bp.organization.id, '0') <> -1");
+        when(mockTab.getADFieldList()).thenReturn(Collections.singletonList(mockField));
+
+        JSONObject dataInpFormat = new JSONObject();
+        dataInpFormat.put(INP_C_BPARTNER_ID, "A6750F0D15334FB890C254369AC750A8");
+
+        String result = callBuildHQLQuery(mockSelector, mockTab, mockColumn, INP_C_BPARTNER_ID,
+                dataInpFormat, new HashMap<>(), mockRequest);
+
+        assertTrue(result.contains("WHERE ad_isorgincluded(bp.organization.id, '0') <> -1"));
+        assertFalse(result.contains("WHERE  AND"));
+        assertFalse(result.toLowerCase().contains("where and"));
+        assertFalse(result.contains("@additional_filters@"));
     }
 }
